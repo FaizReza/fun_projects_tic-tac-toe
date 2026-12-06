@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Game History</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f4f4f4;
+            margin-top: 50px;
+        }
+        h1 {
+            color: #333;
+        }
+        .session-card {
+            background: white;
+            width: 80%;
+            max-width: 700px;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: left;
+        }
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+        .session-title { font-size: 1.2em; font-weight: bold; color: #2196F3; }
+        .session-scores { font-weight: bold; color: #555; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 8px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        th { background-color: #f9f9f9; }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #2196F3;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Game History</h1>
+
+    {% if sessions %}
+        {% for sess in sessions %}
+            <div class="session-card">
+                <div class="session-header">
+                    <div class="session-title">
+                        {{ sess.timestamp }}
+                        {% if sess.is_current %} <span style="color:green; font-size:0.8em;">(Active)</span>{% endif %}
+                    </div>
+                    <div class="session-scores">
+                        {{ sess.player_names.X }} (X): {{ sess.scores.X }} | 
+                        {{ sess.player_names.O }} (O): {{ sess.scores.O }} | 
+                        Ties: {{ sess.scores.Tie }}
+                    </div>
+                </div>
+                
+                {% if sess.game_history %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Game #</th>
+                            <th>Winner</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for game in sess.game_history|reverse %}
+                            <tr>
+                                <td>{{ loop.revindex }}</td>
+                                <td>
+                                    {% if game.winner == 'Tie' %}
+                                        Tie
+                                    {% else %}
+                                        {{ sess.player_names[game.winner] }} ({{ game.winner }})
+                                    {% endif %}
+                                </td>
+                                <td>{{ game.timestamp.split(' ')[1] }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                    <p style="color:#999; font-style:italic;">No games played in this session yet.</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <p style="color:#777; font-style:italic; margin-top:30px;">No game history available.</p>
+    {% endif %}
+
+    <a href="{{ url_for('index') }}" class="back-link">Back to Game</a>
+</body>
+</html>

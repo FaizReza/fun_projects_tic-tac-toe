@@ -1,0 +1,8 @@
+extecute_TTToe.txt
+ai-chat.txt
+tictactoe_flask_v1.0.py
+
+
+__pycache__/
+*.py[cod]
+dist/

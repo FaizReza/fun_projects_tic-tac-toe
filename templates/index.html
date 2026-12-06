@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tic-Tac-Toe</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f4f4f4;
+            margin-top: 50px;
+        }
+        h1 {
+            color: #333;
+        }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-gap: 5px;
+            margin: 20px auto;
+            width: 315px;
+        }
+        .cell {
+            width: 100px;
+            height: 100px;
+            background-color: #fff;
+            border: 2px solid #333;
+            font-size: 3em;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            text-decoration: none;
+            color: #333;
+            box-sizing: border-box;
+        }
+        .cell:hover {
+            background-color: #eee;
+        }
+        .message {
+            margin: 20px;
+            font-size: 1.5em;
+            height: 30px;
+        }
+        .stats-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin: 20px auto;
+            width: 80%;
+            max-width: 750px;
+        }
+        .scoreboard {
+            background: #fff;
+            padding: 15px;
+            width: 400px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            font-size: 1.1em;
+            line-height: 1.5;
+        }
+        .chart-container {
+            width: 300px;
+            height: 200px;
+        }
+        .nav-links {
+            margin-bottom: 20px;
+        }
+        .nav-links a {
+            margin: 0 15px;
+            text-decoration: none;
+            color: #2196F3;
+            font-weight: bold;
+        }
+        .scoreboard strong {
+            color: #333;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .reset-btn {
+            padding: 10px 20px;
+            font-size: 1em;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-top: 20px;
+            display: inline-block;
+        }
+        .quit-btn {
+            background-color: #f44336; /* Red */
+            margin-left: 10px;
+        }
+        .flashes {
+            list-style-type: none;
+            padding: 0;
+            position: absolute;
+            top: 10px;
+            width: 100%;
+        }
+        .flashes li {
+            padding: 10px;
+            margin: 0 auto 10px;
+            border-radius: 5px;
+            width: 50%;
+        }
+        .flashes .success { background-color: #d4edda; color: #155724; }
+        .flashes .error { background-color: #f8d7da; color: #721c24; }
+        .flashes .info { background-color: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <ul class=flashes>
+        {% for category, message in messages %}
+          <li class="{{ category }}">{{ message }}</li>
+        {% endfor %}
+        </ul>
+      {% endif %}
+    {% endwith %}
+
+    <h1>Tic-Tac-Toe</h1>
+
+    <div class="nav-links">
+        <a href="{{ url_for('history') }}">View Game History</a>
+    </div>
+
+    <div class="stats-container">
+        <div class="scoreboard">
+            <strong>Total Games: {{ scores.Total }}</strong><br>
+            {{ player_names.X }} (X): {{ scores.X }} &nbsp;|&nbsp;
+            {{ player_names.O }} (O): {{ scores.O }} &nbsp;|&nbsp;
+            Ties: {{ scores.Tie }}
+        </div>
+
+        <div class="chart-container">
+            <canvas id="winChart"></canvas>
+        </div>
+    </div>
+
+    <div class="message">
+        {% if winner %}
+            {% if winner == 'Tie' %}It's a tie!{% else %}{{ player_names[winner] }} wins!{% endif %}
+        {% else %}
+            {{ player_names[current_player] }}'s turn ({{ current_player }})
+        {% endif %}
+    </div>
+
+    <div class="board">
+        {% for r in range(3) %}{% for c in range(3) %}
+            {% if board[r][c] == ' ' and not winner %}<a class="cell" href="{{ url_for('move', row=r, col=c) }}">&nbsp;</a>
+            {% else %}<div class="cell">{{ board[r][c] }}</div>{% endif %}
+        {% endfor %}{% endfor %}
+    </div>
+
+    <a href="{{ url_for('reset') }}" class="reset-btn">Next Round</a>
+    <a href="{{ url_for('quit') }}" class="reset-btn quit-btn">New Players & Reset Scores</a>
+
+    <script>
+        const ctx = document.getElementById('winChart').getContext('2d');
+        const winChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['{{ player_names.X }}', '{{ player_names.O }}'],
+                datasets: [{
+                    label: 'Number of Wins',
+                    data: [{{ scores.X }}, {{ scores.O }}],
+                    backgroundColor: [
+                        'rgba(54, 162, 235, 0.6)',
+                        'rgba(255, 99, 132, 0.6)'
+                    ],
+                    borderColor: [
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 99, 132, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    title: {
+                        display: true,
+                        text: 'Win Count'
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

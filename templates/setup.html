@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tic-Tac-Toe Setup</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; background-color: #f4f4f4; }
+        .card { background: white; padding: 30px; border-radius: 8px; display: inline-block; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        input { padding: 10px; margin: 10px; border: 1px solid #ddd; border-radius: 4px; width: 200px; }
+        button { padding: 10px 20px; background-color: #2196F3; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #1976D2; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Welcome to Tic-Tac-Toe</h1>
+        <p>Please enter player names:</p>
+        <form method="post">
+            <div>
+                <label>Player X:</label><br>
+                <input type="text" name="player_x" placeholder="Name for X" required>
+            </div>
+            <div>
+                <label>Player O:</label><br>
+                <input type="text" name="player_o" placeholder="Name for O" required>
+            </div>
+            <br>
+            <button type="submit">Start Game</button>
+        </form>
+    </div>
+</body>
+</html>
