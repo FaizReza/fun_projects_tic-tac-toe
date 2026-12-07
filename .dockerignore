@@ -1,0 +1,10 @@
+.git
+.github
+__pycache__
+*.pyc
+tests
+dist
+*.txt
+!requirements.txt
+README.md
+tictactoe_flask_v1.0.py
