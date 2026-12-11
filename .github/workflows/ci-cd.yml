@@ -91,7 +91,7 @@ jobs:
 
       - name: Generate Docker image tags
         id: meta
-        uses: docker/metadata-action@v4
+        uses: docker/metadata-action@v6
         with:
           images: faizreza/fun_projects_tic-tac-toe
           tags: |
